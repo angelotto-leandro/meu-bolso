@@ -72,6 +72,9 @@ Quando o banco fechar antes ou depois do dia padrão, toque em **Fechar fatura**
 
 > Instalou o banco antes desta opção existir? Rode uma vez o arquivo [`supabase/fatura.sql`](supabase/fatura.sql) no SQL Editor.
 
+### Evitar que o Supabase grátis pause o projeto
+O plano grátis pausa projetos sem uso por 7 dias. O robô [`.github/workflows/keepalive.yml`](.github/workflows/keepalive.yml) atualiza todo dia às 7h23 uma única linha no banco (a hora da visita), o que conta como uso e não ocupa espaço. Precisa rodar uma vez o arquivo [`supabase/keepalive.sql`](supabase/keepalive.sql) no SQL Editor. Se o projeto pausar mesmo assim, reative em **Supabase → projeto → Restore** (os dados ficam guardados por 90 dias).
+
 ### Tornar outra pessoa admin
 No **SQL Editor** do Supabase:
 ```sql

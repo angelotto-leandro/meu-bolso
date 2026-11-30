@@ -1,0 +1,27 @@
+# "Despertador" do Supabase: o plano grátis pausa projetos sem uso por 7 dias.
+# Todo dia este robô grava a hora atual no banco (função keepalive), o que conta como atividade.
+# Se o banco estiver fora do ar ou pausado, esta tarefa falha e o GitHub avisa por e-mail.
+name: Manter Supabase ativo
+
+on:
+  schedule:
+    - cron: '23 10 * * *' # todo dia às 7h23 (horário de Brasília)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chamar keepalive() no Supabase
+        run: |
+          URL=$(grep '^VITE_SUPABASE_URL=' .env.production | cut -d= -f2-)
+          KEY=$(grep '^VITE_SUPABASE_ANON_KEY=' .env.production | cut -d= -f2-)
+          curl --fail-with-body --silent --show-error --max-time 60 \
+            -X POST "$URL/rest/v1/rpc/keepalive" \
+            -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}'
+          echo
+          echo "Supabase respondeu: ativo."
