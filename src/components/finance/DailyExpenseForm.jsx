@@ -34,7 +34,7 @@ export default function DailyExpenseForm({ onSaved, defaultDate, customCategorie
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!valid) return;
+    if (!valid) return setError(!(value > 0) ? 'Digite o valor do gasto.' : 'Valor pequeno demais para dividir nessas parcelas.');
     setSaving(true);
     setError('');
     try {
@@ -90,7 +90,7 @@ export default function DailyExpenseForm({ onSaved, defaultDate, customCategorie
       </div>
       <div>
         <Label htmlFor="amount" className="label-eyebrow text-muted-foreground mb-1.5 block">{parcelado ? 'Valor total da compra' : 'Valor'}</Label>
-        <Input id="amount" type="text" inputMode="decimal" autoComplete="off" placeholder="0,00" value={amount} onChange={(e) => setAmount(e.target.value)} className="tnum text-lg font-semibold h-12" />
+        <Input id="amount" type="text" inputMode="decimal" autoComplete="off" placeholder="0,00" value={amount} onChange={(e) => { setAmount(e.target.value); setError(''); }} className={cn('tnum text-lg font-semibold h-12', error && !(value > 0) && 'ring-1 ring-expense border-expense')} />
       </div>
       <div>
         <Label className="label-eyebrow text-muted-foreground mb-1.5 block">Categoria</Label>
@@ -156,9 +156,9 @@ export default function DailyExpenseForm({ onSaved, defaultDate, customCategorie
           )}
         </div>
       )}
-      {error && <p className="text-sm text-destructive">{error}</p>}
-      <Button type="submit" disabled={saving || !valid} className="w-full h-12 bg-brand hover:bg-brand-strong text-on-brand">
-        {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : justSaved ? <><Check className="w-4 h-4" /> Lançado!</> : parcelado ? `Lançar em ${count}x` : 'Lançar gasto'}
+      {error && <p className="text-sm font-medium text-expense">{error}</p>}
+      <Button type="submit" disabled={saving} className="w-full h-12 rounded-xl bg-brand hover:bg-brand-strong text-on-brand text-[15px] font-semibold shadow-lg shadow-brand/25 active:scale-[0.99] transition disabled:opacity-100">
+        {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : justSaved ? <><Check className="w-5 h-5" /> Lançado!</> : <><Check className="w-5 h-5" /> {parcelado ? `Lançar em ${count}x` : 'Lançar gasto'}</>}
       </Button>
     </form>
   );

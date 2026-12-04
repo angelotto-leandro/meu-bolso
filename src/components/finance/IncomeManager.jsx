@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import ConfirmDelete from '@/components/finance/ConfirmDelete';
 import { formatBRL, fmtDate, dayLabel, parseAmount } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { Trash2, Plus, Loader2 } from 'lucide-react';
+import { Trash2, Plus, Loader2, TrendingUp } from 'lucide-react';
 
 export const SOURCES = [
   { key: 'salario', label: 'Salário', color: 'bg-brand text-on-brand' },
@@ -26,19 +26,22 @@ export default function IncomeManager({ incomes, onSaved, defaultDate, onEdit })
   const [description, setDescription] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [tried, setTried] = useState(false);
 
   const value = parseAmount(amount);
   const valid = value > 0 && date;
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!valid) return;
+    setTried(true);
+    if (!valid) return setError(!(value > 0) ? 'Falta preencher o valor.' : 'Falta escolher a data.');
     setSaving(true);
     setError('');
     try {
       await unwrap(supabase.from('incomes').insert({ amount: value, source, date, description: description.trim() || null }));
       setAmount('');
       setDescription('');
+      setTried(false);
       onSaved?.();
     } catch (err) {
       setError(err.message || 'Não foi possível salvar.');
@@ -55,9 +58,32 @@ export default function IncomeManager({ incomes, onSaved, defaultDate, onEdit })
   const total = incomes.reduce((s, e) => s + Number(e.amount || 0), 0);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
+      <form onSubmit={submit} noValidate className="space-y-2.5 rounded-xl border border-brand/30 bg-card p-3">
+        <div className="flex items-center gap-2 pb-0.5">
+          <span className="w-7 h-7 rounded-lg bg-brand-soft text-brand grid place-items-center"><TrendingUp className="w-3.5 h-3.5" /></span>
+          <h4 className="font-display font-semibold text-foreground text-sm">Nova receita</h4>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <Input type="text" inputMode="decimal" autoComplete="off" placeholder="Valor" value={amount} onChange={(e) => setAmount(e.target.value)} className={cn('h-10 tnum', tried && !(value > 0) && 'ring-1 ring-expense border-expense')} />
+          <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="h-10 tnum" />
+        </div>
+        <div className="flex gap-1.5 flex-wrap">
+          {SOURCES.map((s) => (
+            <button type="button" key={s.key} onClick={() => setSource(s.key)} className={cn('px-2 py-1 rounded-full text-xs border transition-colors', source === s.key ? cn(s.color, 'border-transparent') : 'border-border text-muted-foreground hover:text-foreground')}>
+              {s.label}
+            </button>
+          ))}
+        </div>
+        <Input placeholder="Descrição (opcional)" value={description} onChange={(e) => setDescription(e.target.value)} className="h-10" />
+        {error && <p className="text-sm font-medium text-expense">{error}</p>}
+        <Button type="submit" disabled={saving} className="w-full h-12 rounded-xl bg-brand hover:bg-brand-strong text-on-brand text-[15px] font-semibold shadow-lg shadow-brand/25 active:scale-[0.99] transition disabled:opacity-100">
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Plus className="w-5 h-5" /> Adicionar receita</>}
+        </Button>
+      </form>
+      <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <h4 className="font-display font-semibold text-foreground text-sm">Receitas</h4>
+        <h4 className="font-display font-semibold text-foreground text-sm">Receitas do período</h4>
         <span className="tnum text-xs text-brand font-medium">{formatBRL(total)}</span>
       </div>
       <div className="space-y-1">
@@ -85,24 +111,7 @@ export default function IncomeManager({ incomes, onSaved, defaultDate, onEdit })
           );
         })}
       </div>
-      <form onSubmit={submit} className="space-y-2 rounded-lg border border-border p-3 bg-secondary/40">
-        <div className="grid grid-cols-2 gap-2">
-          <Input type="text" inputMode="decimal" autoComplete="off" placeholder="Valor" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-9 tnum" />
-          <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="h-9 tnum" />
-        </div>
-        <div className="flex gap-1.5 flex-wrap">
-          {SOURCES.map((s) => (
-            <button type="button" key={s.key} onClick={() => setSource(s.key)} className={cn('px-2 py-1 rounded-full text-xs border transition-colors', source === s.key ? cn(s.color, 'border-transparent') : 'border-border text-muted-foreground hover:text-foreground')}>
-              {s.label}
-            </button>
-          ))}
-        </div>
-        <Input placeholder="Descrição (opcional)" value={description} onChange={(e) => setDescription(e.target.value)} className="h-9" />
-        {error && <p className="text-xs text-destructive">{error}</p>}
-        <Button type="submit" disabled={saving || !valid} className="w-full h-9 bg-brand hover:bg-brand-strong">
-          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Plus className="w-4 h-4" /> Adicionar receita</>}
-        </Button>
-      </form>
+      </div>
     </div>
   );
 }
