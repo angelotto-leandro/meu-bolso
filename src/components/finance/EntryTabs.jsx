@@ -27,7 +27,7 @@ export default function EntryTabs({ fixedExpenses, incomes, onSaved, defaultDate
         <DailyExpenseForm key={defaultDate} onSaved={onSaved} defaultDate={defaultDate} customCategories={customCategories} billing={billing} />
       ) : (
         <div className="space-y-5">
-          <FixedExpenseManager fixedExpenses={fixedExpenses} onSaved={onSaved} monthDate={monthDate} periodLabel={periodLabel} paidMap={paidMap} togglePaid={togglePaid} customCategories={customCategories} />
+          <FixedExpenseManager fixedExpenses={fixedExpenses} onSaved={onSaved} monthDate={monthDate} periodLabel={periodLabel} paidMap={paidMap} togglePaid={togglePaid} onEdit={onEdit} customCategories={customCategories} />
           <div className="h-px bg-border" />
           <IncomeManager key={defaultDate} incomes={incomes} onSaved={onSaved} defaultDate={defaultDate} onEdit={onEdit} />
         </div>

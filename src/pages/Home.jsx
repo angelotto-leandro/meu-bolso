@@ -7,6 +7,7 @@ import { getPeriod, periodDays, currentPeriodMonth } from '@/lib/billing';
 import InvoiceStatus from '@/components/finance/InvoiceStatus';
 import InvoiceCloseDialog from '@/components/finance/InvoiceCloseDialog';
 import EditEntrySheet from '@/components/finance/EditEntrySheet';
+import EditFixedSheet from '@/components/finance/EditFixedSheet';
 import SearchSheet from '@/components/finance/SearchSheet';
 import BudgetSheet from '@/components/finance/BudgetSheet';
 import EvolutionSheet from '@/components/finance/EvolutionSheet';
@@ -153,8 +154,16 @@ export default function Home() {
         togglePaid={togglePaid}
         onEdit={setEditing}
       />
+      <EditFixedSheet
+        entry={editing?.kind === 'fixed' ? editing : null}
+        onOpenChange={(o) => !o && setEditing(null)}
+        customCategories={categories}
+        monthDate={monthDate}
+        periodLabel={period.label}
+        onSaved={reload}
+      />
       <EditEntrySheet
-        entry={editing}
+        entry={editing?.kind === 'fixed' ? null : editing}
         onOpenChange={(o) => !o && setEditing(null)}
         customCategories={categories}
         onSaved={() => {
@@ -410,7 +419,7 @@ function MobileHome(props) {
               const paid = !!paidMap[e.id];
               const st = fixedStatus(e, monthDate, paidMap[e.id]);
               return (
-                <div key={e.id} className={cn('shrink-0 w-44 rounded-xl border bg-card p-3', st.tone === 'late' ? 'border-expense-border' : 'border-border')}>
+                <div key={e.id} onClick={() => onEdit({ kind: 'fixed', row: e })} className={cn('shrink-0 w-44 rounded-xl border bg-card p-3 cursor-pointer active:bg-secondary/60', st.tone === 'late' ? 'border-expense-border' : 'border-border')}>
                   <div className="flex items-center justify-between mb-1.5">
                     <PaidToggle paid={paid} late={st.tone === 'late'} name={e.name} onToggle={() => togglePaid(e.id)} />
                     <PaymentBadge method={e.payment_method} />

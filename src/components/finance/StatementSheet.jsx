@@ -62,11 +62,11 @@ export default function StatementSheet({
             const src = isIncome ? sourceMeta(e.source) : null;
             const st = isFixed ? fixedStatus(e, monthDate, paidMap[e.id]) : null;
             const paid = isFixed && !!paidMap[e.id];
-            const editable = !isFixed && onEdit;
+            const editable = !!onEdit;
             return (
               <div
                 key={e.id}
-                onClick={editable ? () => onEdit({ kind: isIncome ? 'income' : 'expense', row: e }) : undefined}
+                onClick={editable ? () => onEdit({ kind: isFixed ? 'fixed' : isIncome ? 'income' : 'expense', row: e }) : undefined}
                 className={cn(
                   'flex items-center justify-between gap-3 rounded-xl border bg-card p-3',
                   st?.tone === 'late' ? 'border-expense-border' : 'border-border',
@@ -92,7 +92,7 @@ export default function StatementSheet({
               </div>
             );
           })}
-          {!isFixed && onEdit && items.length > 0 && <p className="text-[11px] text-muted-foreground text-center pt-2">Toque num lançamento para editar.</p>}
+          {onEdit && items.length > 0 && <p className="text-[11px] text-muted-foreground text-center pt-2">Toque num lançamento para editar.</p>}
         </div>
       </SheetContent>
     </Sheet>

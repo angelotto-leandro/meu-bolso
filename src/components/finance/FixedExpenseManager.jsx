@@ -77,7 +77,7 @@ function RemoveFixedDialog({ expense, monthDate, periodLabel, onDone }) {
   );
 }
 
-export default function FixedExpenseManager({ fixedExpenses, onSaved, monthDate, periodLabel, paidMap = {}, togglePaid, customCategories = [] }) {
+export default function FixedExpenseManager({ fixedExpenses, onSaved, monthDate, periodLabel, paidMap = {}, togglePaid, onEdit, customCategories = [] }) {
   const allCategories = allCategoryNames(customCategories);
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
@@ -171,7 +171,7 @@ export default function FixedExpenseManager({ fixedExpenses, onSaved, monthDate,
         {fixedExpenses.map((e) => {
           const st = fixedStatus(e, monthDate, paidMap[e.id]);
           return (
-          <div key={e.id} className="flex items-center justify-between gap-2 py-1.5 border-b border-border last:border-0">
+          <div key={e.id} onClick={() => onEdit?.({ kind: 'fixed', row: e })} className="flex items-center justify-between gap-2 py-1.5 border-b border-border last:border-0 cursor-pointer hover:bg-secondary/50 -mx-1 px-1 rounded">
             {togglePaid && <PaidToggle paid={!!paidMap[e.id]} late={st.tone === 'late'} name={e.name} onToggle={() => togglePaid(e.id)} size="sm" />}
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-foreground truncate">{e.name}</p>
@@ -184,7 +184,9 @@ export default function FixedExpenseManager({ fixedExpenses, onSaved, monthDate,
             </div>
             <div className="flex items-center gap-1 shrink-0">
               <span className="tnum text-sm font-semibold text-foreground">{formatBRL(e.amount)}</span>
-              <RemoveFixedDialog expense={e} monthDate={monthDate} periodLabel={periodLabel} onDone={onSaved} />
+              <span onClick={(ev) => ev.stopPropagation()}>
+                <RemoveFixedDialog expense={e} monthDate={monthDate} periodLabel={periodLabel} onDone={onSaved} />
+              </span>
             </div>
           </div>
           );
