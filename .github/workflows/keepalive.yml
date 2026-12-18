@@ -1,11 +1,14 @@
-# "Despertador" do Supabase: o plano grátis pausa projetos sem uso por 7 dias.
-# Todo dia este robô grava a hora atual no banco (função keepalive), o que conta como atividade.
-# Se o banco estiver fora do ar ou pausado, esta tarefa falha e o GitHub avisa por e-mail.
+# "Despertador" do Supabase: o plano grátis pausa projetos com pouco uso por 7 dias.
+# A cada 3 horas este robô faz alguns acessos ao banco (gravações na mesma linha da
+# tabela keepalive, uma leitura e uma consulta ao serviço de login), o que conta como uso.
+# O GitHub costuma atrasar ou pular tarefas agendadas; com várias visitas por dia, sobram
+# acessos suficientes mesmo assim.
+# Se o Supabase estiver fora do ar ou pausado, esta tarefa falha e o GitHub avisa por e-mail.
 name: Manter Supabase ativo
 
 on:
   schedule:
-    - cron: '23 10 * * *' # todo dia às 7h23 (horário de Brasília)
+    - cron: '17 */3 * * *' # a cada 3 horas, no minuto 17
   workflow_dispatch:
 
 permissions:
@@ -16,12 +19,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Chamar keepalive() no Supabase
+      - name: Acessar o Supabase
         run: |
           URL=$(grep '^VITE_SUPABASE_URL=' .env.production | cut -d= -f2-)
           KEY=$(grep '^VITE_SUPABASE_ANON_KEY=' .env.production | cut -d= -f2-)
-          curl --fail-with-body --silent --show-error --max-time 60 \
-            -X POST "$URL/rest/v1/rpc/keepalive" \
-            -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}'
-          echo
+          call() {
+            curl --fail-with-body --silent --show-error --max-time 60 \
+              --retry 3 --retry-delay 30 --retry-all-errors \
+              -H "apikey: $KEY" -H "Content-Type: application/json" "$@"
+            echo
+          }
+          # 1) gravação (a mesma linha de sempre; não ocupa espaço)
+          call -X POST "$URL/rest/v1/rpc/keepalive" -d '{}'
+          # 2) leitura no banco
+          call -X POST "$URL/rest/v1/rpc/atalho_categorias" -d '{"token":"despertador"}' > /dev/null
+          # 3) serviço de login
+          call "$URL/auth/v1/settings" > /dev/null
+          # 4) mais uma gravação
+          call -X POST "$URL/rest/v1/rpc/keepalive" -d '{}'
           echo "Supabase respondeu: ativo."
