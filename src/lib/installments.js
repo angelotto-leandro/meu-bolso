@@ -31,3 +31,13 @@ export function newGroupId() {
     return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
   });
 }
+
+// Em qual período (fatura ou mês) uma RECEITA conta, respeitando as origens
+// que contam pelo mês do recebimento (billing.incomeMonthSources).
+export function incomePeriodNameFor(dateStr, source, billing) {
+  if (billing?.closeDay && (billing.incomeMonthSources || []).includes(source)) {
+    const d = parseDate(dateStr);
+    return getPeriod(new Date(d.getFullYear(), d.getMonth(), 1), billing.closeDay, billing.overrides).label;
+  }
+  return periodNameFor(dateStr, billing);
+}

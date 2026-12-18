@@ -38,4 +38,15 @@ export function InstallmentTag({ entry }) {
   );
 }
 
+// Receita recebida fora das datas da fatura (conta aqui pelo mês do recebimento).
+export function OutsidePeriodTag({ entry, period }) {
+  if (period?.mode !== 'invoice' || !entry?.date) return null;
+  if (entry.date >= period.start && entry.date <= period.end) return null;
+  return (
+    <span className="inline-flex items-center rounded-full bg-secondary text-muted-foreground px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap">
+      recebido após o fechamento
+    </span>
+  );
+}
+
 export default PaymentBadge;

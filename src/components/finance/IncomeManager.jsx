@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import ConfirmDelete from '@/components/finance/ConfirmDelete';
 import { formatBRL, fmtDate, dayLabel, parseAmount } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { incomePeriodNameFor } from '@/lib/installments';
 import { Trash2, Plus, Loader2, TrendingUp } from 'lucide-react';
 
 export const SOURCES = [
@@ -19,7 +20,7 @@ export function sourceMeta(key) {
   return SOURCES.find((s) => s.key === key) || SOURCES[4];
 }
 
-export default function IncomeManager({ incomes, onSaved, defaultDate, onEdit }) {
+export default function IncomeManager({ incomes, onSaved, defaultDate, onEdit, billing }) {
   const [amount, setAmount] = useState('');
   const [source, setSource] = useState('salario');
   const [date, setDate] = useState(defaultDate || fmtDate(new Date()));
@@ -76,6 +77,12 @@ export default function IncomeManager({ incomes, onSaved, defaultDate, onEdit })
           ))}
         </div>
         <Input placeholder="Descrição (opcional)" value={description} onChange={(e) => setDescription(e.target.value)} className="h-10" />
+        {billing?.closeDay && date && (
+          <p className="text-[12px] text-muted-foreground">
+            Conta na <b className="text-foreground">{incomePeriodNameFor(date, source, billing)}</b>
+            {(billing.incomeMonthSources || []).includes(source) && ' (pelo mês do recebimento)'}.
+          </p>
+        )}
         {error && <p className="text-sm font-medium text-expense">{error}</p>}
         <Button type="submit" disabled={saving} className="w-full h-12 rounded-xl bg-brand hover:bg-brand-strong text-on-brand text-[15px] font-semibold shadow-lg shadow-brand/25 active:scale-[0.99] transition disabled:opacity-100">
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Plus className="w-5 h-5" /> Adicionar receita</>}

@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { formatBRL, dayLabel } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { PaymentBadge, InstallmentTag } from '@/components/finance/PaymentBadge';
+import { PaymentBadge, InstallmentTag, OutsidePeriodTag } from '@/components/finance/PaymentBadge';
 import { sourceMeta } from '@/components/finance/IncomeManager';
 import PaidToggle from '@/components/finance/PaidToggle';
 import { fixedStatus, fixedTotals } from '@/lib/fixed';
@@ -80,6 +80,7 @@ export default function StatementSheet({
                     <span className="text-sm font-medium text-foreground truncate">{e.description || e.name || e.category || (isIncome ? 'Receita' : 'Gasto')}</span>
                     {!isIncome && <PaymentBadge method={e.payment_method} />}
                     <InstallmentTag entry={e} />
+                    {isIncome && <OutsidePeriodTag entry={e} period={period} />}
                   </div>
                   <p className={cn('text-xs mt-0.5', st?.tone === 'late' ? 'text-expense' : st?.tone === 'paid' ? 'text-brand' : 'text-muted-foreground')}>
                     {isFixed ? st.text : dayLabel(e.date)}

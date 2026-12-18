@@ -5,8 +5,66 @@ import InvoiceCloseDialog from '@/components/finance/InvoiceCloseDialog';
 import { getPeriod, currentPeriodMonth } from '@/lib/billing';
 import { cn } from '@/lib/utils';
 import { CreditCard, Loader2, Check, Pencil } from 'lucide-react';
+import { SOURCES } from '@/components/finance/IncomeManager';
 
 const addMonths = (d, n) => new Date(d.getFullYear(), d.getMonth() + n, 1);
+
+// Receitas que contam pelo mês do recebimento (ex.: vale do dia 20 na fatura que fechou dia 16).
+function IncomeMonthSection({ billing }) {
+  const selected = billing.incomeMonthSources || [];
+  const [busy, setBusy] = useState('');
+  const [error, setError] = useState('');
+
+  const toggle = async (key) => {
+    const next = selected.includes(key) ? selected.filter((k) => k !== key) : [...selected, key];
+    setBusy(key);
+    setError('');
+    try {
+      await billing.setIncomeMonthSources(next);
+    } catch (e) {
+      setError(
+        /function|schema cache|column/i.test(e.message || '')
+          ? 'O banco ainda não foi atualizado. Rode o arquivo receitas_mes.sql no Supabase (SQL Editor).'
+          : e.message || 'Não foi possível salvar.'
+      );
+    } finally {
+      setBusy('');
+    }
+  };
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+      <div>
+        <p className="font-display font-semibold text-sm text-foreground">Receitas pelo mês do recebimento</p>
+        <p className="text-[12px] text-muted-foreground mt-0.5">
+          As marcadas entram na fatura que fecha no mesmo mês em que você recebeu. Ex.: com fechamento dia {billing.closeDay}, um vale recebido dia 20/dez conta na Fatura dez, e não na de janeiro.
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {SOURCES.map((s) => {
+          const on = selected.includes(s.key);
+          return (
+            <button
+              key={s.key}
+              type="button"
+              role="checkbox"
+              aria-checked={on}
+              onClick={() => toggle(s.key)}
+              disabled={!!busy}
+              className={cn(
+                'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs border transition-colors',
+                on ? 'bg-brand text-on-brand border-brand font-semibold' : 'border-border text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {busy === s.key ? <Loader2 className="w-3 h-3 animate-spin" /> : on && <Check className="w-3 h-3" />} {s.label}
+            </button>
+          );
+        })}
+      </div>
+      {error && <p className="text-xs text-destructive">{error}</p>}
+    </div>
+  );
+}
 
 export default function BillingSheet({ open, onOpenChange, billing }) {
   const [enabled, setEnabled] = useState(false);
@@ -102,6 +160,8 @@ export default function BillingSheet({ open, onOpenChange, billing }) {
               {busy ? <Loader2 className="animate-spin" /> : saved ? <><Check /> Salvo</> : 'Salvar'}
             </Button>
           </div>
+
+          {billing.closeDay && <IncomeMonthSection billing={billing} />}
 
           {billing.closeDay && (
             <div className="rounded-xl border border-border bg-card p-4 space-y-3">

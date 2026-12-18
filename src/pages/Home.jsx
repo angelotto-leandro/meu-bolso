@@ -26,7 +26,7 @@ import AppSidebar from '@/components/finance/AppSidebar';
 import StatementSheet from '@/components/finance/StatementSheet';
 import ConfirmDelete from '@/components/finance/ConfirmDelete';
 import { useCategories } from '@/hooks/useCategories';
-import { PaymentBadge, InstallmentTag } from '@/components/finance/PaymentBadge';
+import { PaymentBadge, InstallmentTag, OutsidePeriodTag } from '@/components/finance/PaymentBadge';
 import { sourceMeta } from '@/components/finance/IncomeManager';
 import { Plus, ChevronLeft, ChevronRight, TrendingUp, TrendingDown, CalendarDays, Repeat, Banknote, X, Search } from 'lucide-react';
 
@@ -47,7 +47,7 @@ export default function Home() {
   const [selectedDate, setSelectedDate] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const isMobile = useIsMobile();
-  const { dailyExpenses, fixedExpenses, incomes, paidMap, togglePaid, loading, error, reload } = useFinanceData(period, monthDate);
+  const { dailyExpenses, fixedExpenses, incomes, paidMap, togglePaid, loading, error, reload } = useFinanceData(period, monthDate, billing.incomeMonthSources);
   const [editing, setEditing] = useState(null); // { kind: 'expense' | 'income', row }
   const [searchOpen, setSearchOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -452,7 +452,7 @@ function MobileHome(props) {
                     <span className={cn('px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0', src.color)}>{src.label}</span>
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-foreground truncate">{e.description || src.label}</p>
-                      <p className="text-xs text-muted-foreground">{dayLabel(e.date)}</p>
+                      <p className="text-xs text-muted-foreground flex items-center gap-1.5 flex-wrap">{dayLabel(e.date)} <OutsidePeriodTag entry={e} period={period} /></p>
                     </div>
                   </div>
                   <span className="tnum text-sm font-semibold text-brand shrink-0">{formatBRL(e.amount)}</span>

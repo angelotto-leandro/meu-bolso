@@ -8,15 +8,19 @@ export function useBilling() {
   const [loaded, setLoaded] = useState(false);
   const [closeDay, setCloseDayState] = useState(null);
   const [overrides, setOverrides] = useState({});
+  const [incomeMonthSources, setIncomeMonthSourcesState] = useState([]); // origens que contam pelo mês do recebimento
 
   const reload = useCallback(async () => {
     if (!user?.id) return;
     try {
       const [profile, closings] = await Promise.all([
-        unwrap(supabase.from('profiles').select('billing_close_day').eq('id', user.id).maybeSingle()),
+        // Banco sem a atualização das receitas: tenta de novo só com o dia de fechamento.
+        supabase.from('profiles').select('billing_close_day, income_month_sources').eq('id', user.id).maybeSingle()
+          .then((r) => (r.error ? unwrap(supabase.from('profiles').select('billing_close_day').eq('id', user.id).maybeSingle()) : r.data)),
         unwrap(supabase.from('invoice_closings').select('month, close_date').eq('user_id', user.id)),
       ]);
       setCloseDayState(profile?.billing_close_day ?? null);
+      setIncomeMonthSourcesState(profile?.income_month_sources || []);
       setOverrides(Object.fromEntries((closings || []).map((c) => [c.month, c.close_date])));
     } catch {
       // Banco ainda sem a atualização da fatura: segue mês a mês.
@@ -36,6 +40,11 @@ export function useBilling() {
     setCloseDayState(day);
   };
 
+  const setIncomeMonthSources = async (sources) => {
+    await unwrap(supabase.rpc('set_income_month_sources', { fontes: sources }));
+    setIncomeMonthSourcesState(sources);
+  };
+
   // monthKey = 'AAAA-MM-01' da fatura; date = 'AAAA-MM-DD' ou null para voltar ao dia padrão.
   const setClosing = async (monthKey, date) => {
     if (date) {
@@ -53,5 +62,5 @@ export function useBilling() {
     }
   };
 
-  return { loaded, closeDay, overrides, setCloseDay, setClosing, reload };
+  return { loaded, closeDay, overrides, incomeMonthSources, setCloseDay, setClosing, setIncomeMonthSources, reload };
 }
